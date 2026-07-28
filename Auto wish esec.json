@@ -1,0 +1,243 @@
+{
+  "name": "Automatic wishes",
+  "nodes": [
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "https://docs.google.com/spreadsheets/d/1z4ukkHCi-A3gZ2DCJ1n07yfi0FZbtJPBLFlBdi6_xyM/edit?gid=0#gid=0",
+          "mode": "url"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "Students",
+          "mode": "name"
+        },
+        "options": {
+          "dataLocationOnSheet": {
+            "values": {
+              "rangeDefinition": "detectAutomatically"
+            }
+          },
+          "outputFormatting": {
+            "values": {
+              "general": "UNFORMATTED_VALUE",
+              "date": "FORMATTED_STRING"
+            }
+          },
+          "returnFirstMatch": false
+        }
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        192,
+        0
+      ],
+      "id": "5eaa8c01-9f5e-40f6-9780-eec9e010a054",
+      "name": "Get row(s) in sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "bkTMRlsTTpFwqm6m",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sendTo": "={{$json[\"MAIL ID\"]}}",
+        "subject": "=🎉 Happy Birthday {{$json[\"NAME\"]}}",
+        "message": "=<p>Dear {{$json[\"NAME\"]}},</p>\n\n<p>{{$json[\"output\"]}}</p>\n\n<p>\n🎁 <a href=\"https://anupriya2605.github.io/birth-animation/?name={{encodeURIComponent($json[\"NAME\"])}}&dob={{encodeURIComponent($json[\"DATE OF BIRTH\"])}}\" target=\"_blank\">\nClick here to view your Birthday Surprise\n</a>\n</p>\n\n<p>\nBest Wishes,<br>\nDepartment of Computer Science and Design\n</p>",
+        "options": {
+          "attachmentsUi": {
+            "attachmentsBinary": []
+          },
+          "senderName": "Erode Sengunthar Engineering College"
+        }
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        1056,
+        0
+      ],
+      "id": "26b83918-e177-4667-a3cc-e34108b53927",
+      "name": "Send a message",
+      "webhookId": "d254e97e-88e5-46eb-812d-8983d351bb9c",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "d8EU6R4BNnv2e5ua",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "triggerAtHour": 5,
+              "triggerAtMinute": 5
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.3,
+      "position": [
+        0,
+        0
+      ],
+      "id": "c308c4d3-7396-4fd6-9e52-d4c818d57aa7",
+      "name": "Schedule Trigger1",
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=You are a professional birthday assistant.\n\nWrite a warm, friendly and professional birthday wish for {{$json[\"NAME\"]}}.\n\nThe message should be around 80 to 100 words.\n\nMention the student's name.\n\nEnd the message with:\n\nBest Wishes,\nDepartment of Computer Science and Design",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        576,
+        0
+      ],
+      "id": "1938f35a-6e30-4c74-ac5d-069afb1a5f21",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "model": "llama-3.1-8b-instant",
+        "options": {
+          "maxTokensToSample": 200,
+          "temperature": 0.7
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGroq",
+      "typeVersion": 1,
+      "position": [
+        656,
+        304
+      ],
+      "id": "daef8417-bbde-4aea-9a76-bffc3885036d",
+      "name": "Groq Chat Model",
+      "credentials": {
+        "groqApi": {
+          "id": "gvKT5Mn9w61aK5ue",
+          "name": "Groq account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const today = new Date();\n\nconst indiaDate = new Date(\n  today.toLocaleString(\"en-US\", { timeZone: \"Asia/Kolkata\" })\n);\n\nconst day = String(indiaDate.getDate()).padStart(2, \"0\");\nconst month = String(indiaDate.getMonth() + 1).padStart(2, \"0\");\n\nreturn items.filter(item => {\n  const dob = item.json[\"DATE OF BIRTH\"];\n\n  if (!dob) return false;\n\n  const parts = dob.split(\"/\");\n\n  return parts[0] === day && parts[1] === month;\n});"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        384,
+        0
+      ],
+      "id": "e45e1fa4-4b68-47d0-bd66-3a99a007c774",
+      "name": "Code in JavaScript"
+    },
+    {
+      "parameters": {
+        "jsCode": "const filtered = $items(\"Code in JavaScript\");\n\nreturn items.map((item, index) => ({\n  json: {\n    ...filtered[index].json,\n    ...item.json\n  }\n}));"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        880,
+        0
+      ],
+      "id": "2175eaf9-b4ac-44bd-941a-ab023034e8b7",
+      "name": "Code in JavaScript1"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Get row(s) in sheet": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Schedule Trigger1": {
+      "main": [
+        [
+          {
+            "node": "Get row(s) in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Groq Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript1": {
+      "main": [
+        [
+          {
+            "node": "Send a message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false
+  },
+  "versionId": "3ac70aa0-0883-4f17-838a-a62c0e4158f0",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "7b6201a125d65221ce539e966d245425b2c11076c4524446c8141bc12272a68f"
+  },
+  "nodeGroups": [],
+  "id": "h1t9GnvaT6HqLhzW",
+  "tags": []
+}
