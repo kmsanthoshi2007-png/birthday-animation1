@@ -33,7 +33,7 @@ if (!allow) {
         <div style="display:flex;justify-content:center;align-items:center;height:100vh;font-family:Arial;text-align:center;padding:20px;background:#fff8f8;">
             <div>
                 <h1>🎂 Birthday Surprise</h1>
-                <h2>This surprise is available only on your birthday!</h2>
+        
             </div>
         </div>
     `;
